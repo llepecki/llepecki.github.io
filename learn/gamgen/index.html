@@ -432,10 +432,6 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
         display: block;
       }
 
-      .preset-btn[data-id="custom"] {
-        grid-column: 1 / -1;
-      }
-
       .custom-hint {
         text-align: center;
         font-size: 13px;
@@ -554,7 +550,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
           width: 100%;
         }
         .preset-grid {
-          grid-template-columns: 1fr 1fr 1fr;
+          grid-template-columns: repeat(4, 1fr);
         }
       }
       @media (max-width: 480px) {
@@ -2602,6 +2598,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
             contrary: "Contrary",
             wave: "Wave",
             zigzag: "Zigzag",
+            natural: "Natural sign",
             random: "Random",
             custom: "Custom",
             hintStartR: ["Click the starting point for the ", "right hand"],
@@ -2649,6 +2646,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
             contrary: "Przeciwny",
             wave: "Fala",
             zigzag: "Zygzak",
+            natural: "Kasownik",
             random: "Losowy",
             custom: "Własny",
             hintStartR: ["Kliknij punkt startowy ", "prawej r\u0119ki"],
@@ -2817,7 +2815,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
 
         /* Invert: flip vertically + swap hands.
    gap_new = (8-L_i) - (8-R_i) = R_i - L_i = gap_old.
-   Works for asymmetric patterns (classic, parallel, wave). */
+   Works for asymmetric patterns (classic, parallel, wave, natural). */
         function invertPattern(res) {
           return {
             right: res.left.map((p) => MAX_OCT + 1 - p),
@@ -2981,6 +2979,35 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
           };
         }
 
+        /* ── Natural sign (♮) ──
+   Hands go down together, part and meet again (the box), go down together.
+   At 10 steps that spans 8 octaves, so there the first and last steps go up. */
+        function presetNatural(steps) {
+          const box = steps < 6 ? 1 : 2;
+          const lead = Math.ceil(steps / 2) - box;
+          const tail = steps - 2 * box - lead;
+          const rMoves = [
+            ...Array(lead).fill(-1),
+            ...Array(box).fill(1),
+            ...Array(box + tail).fill(-1),
+          ];
+          const lMoves = [
+            ...Array(lead + box).fill(-1),
+            ...Array(box).fill(1),
+            ...Array(tail).fill(-1),
+          ];
+          if (steps === 10) {
+            rMoves[0] = lMoves[0] = 1;
+            rMoves[9] = lMoves[9] = 1;
+          }
+          const rStart = MAX_OCT - Math.max(...movesToPath(0, rMoves));
+          return {
+            right: movesToPath(rStart, rMoves),
+            left: movesToPath(rStart - 1, lMoves),
+            steps: steps,
+          };
+        }
+
         /* ── Random ── */
         function generateRandom(steps, returnToStart, prevResult) {
           const startPairs = shuffle([
@@ -3077,8 +3104,10 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
    PRESETS CONFIG
    
    maxVariants:
-   - 2 = M / W  (classic, parallel, wave)
+   - 2 = M / W  (classic, parallel, wave, natural)
    - 4 = M-gap1 / M-gap0 / W-gap1 / W-gap0  (contrary, zigzag)
+
+   The index is the preset number in ?p= links: append only, never reorder.
    ═══════════════════════════════════════════════════════════ */
         const PRESETS = [
           {
@@ -3103,6 +3132,12 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
           { id: "zigzag", nameKey: "zigzag", fn: presetZigzag, maxVariants: 4 },
           { id: "random", nameKey: "random", fn: null, maxVariants: 1 },
           { id: "custom", nameKey: "custom", fn: null, maxVariants: 1 },
+          {
+            id: "natural",
+            nameKey: "natural",
+            fn: presetNatural,
+            maxVariants: 2,
+          },
         ];
 
         /* ═══════════════════════════════════════════════════════════
@@ -3339,7 +3374,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
    GENERATE — always succeeds
 
    Variant system:
-   - 2-variant presets (classic, parallel, wave):
+   - 2-variant presets (classic, parallel, wave, natural):
      0 = normal (M), 1 = inverted (W)
    - 4-variant presets (contrary, zigzag):
      0 = gap1 normal, 1 = gap0 normal,
@@ -3866,7 +3901,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
             { value: Math.max(0, li), count: 3 },
             { value: state.returnToStart ? 1 : 0, count: 1 },
           ];
-          if (presetIdx >= 5 && state.result) {
+          if (!PRESETS[presetIdx].fn && state.result) {
             for (const oct of state.result.right)
               fields.push({ value: oct - 1, count: 3 });
             for (const oct of state.result.left)
@@ -3904,7 +3939,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
             returnToStart: ret === 1,
           };
 
-          if (presetIdx >= 5) {
+          if (!PRESETS[presetIdx].fn) {
             const right = [];
             const left = [];
             for (let i = 0; i <= numSteps; i++) {
@@ -4079,7 +4114,10 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
 
           const pl = document.getElementById("presetList");
           while (pl.firstChild) pl.removeChild(pl.firstChild);
-          PRESETS.forEach((p) => {
+          [
+            ...PRESETS.filter((p) => p.fn),
+            ...PRESETS.filter((p) => !p.fn),
+          ].forEach((p) => {
             const btn = document.createElement("button");
             btn.type = "button";
             btn.className =

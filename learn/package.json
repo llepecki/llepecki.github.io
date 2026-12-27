@@ -8,6 +8,7 @@
     "codebreak-puzzle-check": "node tools/codebreak-puzzle-check.mjs",
     "dilemma-rules-check": "node tools/dilemma-rules-check.mjs",
     "fairsplit-rules-check": "node tools/fairsplit-rules-check.mjs",
+    "gamgen-rules-check": "node tools/gamgen-rules-check.mjs",
     "gcdlcm-rules-check": "node tools/gcdlcm-rules-check.mjs",
     "gcdlcm-layout-check": "node tools/gcdlcm-layout-check.mjs",
     "hohmann-transfer-matrix": "node tools/hohmann-transfer-matrix.mjs",
