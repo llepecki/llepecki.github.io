@@ -10,14 +10,14 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Wizualny generator schematów gam na fortepian. Wybierz tonację i wzorzec, aby wygenerować ćwiczenia na dwie ręce."
+      content="Wizualny generator schematów gam na fortepian. Wybierz schemat i długość, aby wygenerować ćwiczenia na dwie ręce."
     />
     <meta name="author" content="Łukasz Łepecki" />
     <link rel="canonical" href="https://lepecki.com/learn/gamgen/" />
     <meta property="og:title" content="Generator Schematów Gam" />
     <meta
       property="og:description"
-      content="Wizualny generator schematów gam na fortepian. Wybierz tonację i wzorzec, aby wygenerować ćwiczenia na dwie ręce."
+      content="Wizualny generator schematów gam na fortepian. Wybierz schemat i długość, aby wygenerować ćwiczenia na dwie ręce."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://lepecki.com/learn/gamgen/" />
@@ -30,7 +30,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
     <meta name="twitter:title" content="Generator Schematów Gam" />
     <meta
       name="twitter:description"
-      content="Wizualny generator schematów gam na fortepian. Wybierz tonację i wzorzec, aby wygenerować ćwiczenia na dwie ręce."
+      content="Wizualny generator schematów gam na fortepian. Wybierz schemat i długość, aby wygenerować ćwiczenia na dwie ręce."
     />
     <title>Generator Schematów Gam</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -290,8 +290,12 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
         display: flex;
         flex-direction: column;
         gap: 6px;
+        min-width: 130px; /* an open color row, so opening one moves nothing */
       }
       .legend-item {
+        background: none;
+        border: none;
+        font-family: inherit;
         display: flex;
         align-items: center;
         gap: 8px;
@@ -313,8 +317,8 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
         display: flex;
       }
       .color-dot {
-        width: 18px;
-        height: 18px;
+        width: 28px;
+        height: 28px;
         border-radius: 50%;
         cursor: pointer;
         border: 2px solid transparent;
@@ -346,7 +350,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
         height: auto;
       }
       #svgContainer svg {
-        max-height: calc(100vh - 240px);
+        max-height: max(260px, calc(100vh - 240px));
         width: auto;
         max-width: 100%;
         margin: 0 auto;
@@ -506,6 +510,9 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
       body.zen .detail-bar {
         display: none;
       }
+      body.zen .custom-hint:has(#customHintText:empty) {
+        display: none;
+      }
       body.zen .main {
         padding: 12px;
         justify-content: center;
@@ -549,6 +556,10 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
         .sidebar {
           width: 100%;
         }
+        .content {
+          width: 100%;
+          min-width: 0;
+        }
         .preset-grid {
           grid-template-columns: repeat(4, 1fr);
         }
@@ -562,6 +573,9 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
         }
         .preset-grid {
           grid-template-columns: 1fr 1fr;
+        }
+        .diagram-panel {
+          padding-top: 56px;
         }
         body.zen .main {
           padding: 4px;
@@ -2203,23 +2217,23 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
 
           <div class="card legend">
             <div class="legend-group">
-              <div class="legend-item" id="legendItemL">
-                <div
+              <button type="button" class="legend-item" id="legendItemL">
+                <span
                   class="legend-line legend-line--left"
                   id="legendLineL"
-                ></div>
+                ></span>
                 <span id="legendTextL">Lewa ręka</span>
-              </div>
+              </button>
               <div class="color-row" id="colorRowL"></div>
             </div>
             <div class="legend-group">
-              <div class="legend-item" id="legendItemR">
-                <div
+              <button type="button" class="legend-item" id="legendItemR">
+                <span
                   class="legend-line legend-line--right"
                   id="legendLineR"
-                ></div>
+                ></span>
                 <span id="legendTextR">Prawa ręka</span>
-              </div>
+              </button>
               <div class="color-row" id="colorRowR"></div>
             </div>
           </div>
@@ -2576,7 +2590,6 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
    ═══════════════════════════════════════════════════════════ */
         const I18N = {
           en: {
-            ariaDarkBtn: "Dark mode",
             ariaLenMinus: "Decrease length",
             ariaLengthSlider: "Sequence length",
             ariaLenPlus: "Increase length",
@@ -2621,9 +2634,10 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
             purple: "Purple",
             darkMode: "Dark mode",
             lightMode: "Light mode",
+            exitZen: "Exit Zen mode",
+            switchLang: "Switch language",
           },
           pl: {
-            ariaDarkBtn: "Tryb ciemny",
             ariaLenMinus: "Zmniejsz d\u0142ugo\u015B\u0107",
             ariaLengthSlider: "D\u0142ugo\u015B\u0107 sekwencji",
             ariaLenPlus: "Zwi\u0119ksz d\u0142ugo\u015B\u0107",
@@ -2669,6 +2683,8 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
             purple: "Fioletowy",
             darkMode: "Tryb ciemny",
             lightMode: "Tryb jasny",
+            exitZen: "Wyjdź z trybu Zen",
+            switchLang: "Zmień język",
           },
         };
 
@@ -2680,7 +2696,6 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
           // Aria labels must follow the language toggle, not stay in the
           // markup language. See house/aria-label-not-localized.
           const ariaLabels = [
-            ["darkBtn", "ariaDarkBtn"],
             ["lenMinus", "ariaLenMinus"],
             ["lengthSlider", "ariaLengthSlider"],
             ["lenPlus", "ariaLenPlus"],
@@ -2715,27 +2730,18 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
             updateGenButtonForCustom(false);
           }
 
-          // Update zen button
-          if (!state.zen) {
-            document.getElementById("zenBtn").textContent = T("zen");
-          }
+          updateZenButton();
+          updateDarkButton();
+          document.getElementById("langBtn").title = T("switchLang");
 
           // Update play button
-          const playBtn = document.getElementById("playBtn");
-          if (playBtn && !playBtn.disabled) {
-            playBtn.textContent = "▶ " + T("animate");
-          }
+          document.getElementById("playBtn").textContent = "▶ " + T("animate");
 
           // Update undo button
           const undoBtn = document.getElementById("undoBtn");
           if (undoBtn) {
             undoBtn.textContent = "↩ " + T("undo");
           }
-
-          // Update dark mode button title
-          document.getElementById("darkBtn").title = T(
-            state.dark ? "lightMode" : "darkMode",
-          );
 
           // Update step counter
           if (state.result) {
@@ -3024,8 +3030,10 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
           // Try up to 20 full attempts to get a DIFFERENT result
           for (let attempt = 0; attempt < 20; attempt++) {
             for (const [rS, lS] of shuffle(startPairs)) {
-              const res = tryRandomFrom(steps, rS, lS, returnToStart);
+              let res = tryRandomFrom(steps, rS, lS, returnToStart);
               if (res) {
+                // prevResult is already centered, so compare like with like
+                res = centerPattern(res);
                 // Check it's different from previous
                 if (
                   prevResult &&
@@ -3108,6 +3116,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
    - 4 = M-gap1 / M-gap0 / W-gap1 / W-gap0  (contrary, zigzag)
 
    The index is the preset number in ?p= links: append only, never reorder.
+   shortcut: 3 bits hold 8 presets, a ninth needs a new link format.
    ═══════════════════════════════════════════════════════════ */
         const PRESETS = [
           {
@@ -3481,9 +3490,19 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
         function toggleZen() {
           state.zen = !state.zen;
           document.body.classList.toggle("zen", state.zen);
-          document.getElementById("zenBtn").textContent = state.zen
-            ? "✕"
-            : T("zen");
+          updateZenButton();
+        }
+
+        function updateZenButton() {
+          const btn = document.getElementById("zenBtn");
+          btn.textContent = state.zen ? "✕" : T("zen");
+          if (state.zen) {
+            btn.title = T("exitZen");
+            btn.setAttribute("aria-label", btn.title);
+          } else {
+            btn.removeAttribute("title");
+            btn.removeAttribute("aria-label");
+          }
         }
 
         /* ═══════════════════════════════════════════════════════════
@@ -3657,6 +3676,9 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
             if (phase === "left") {
               const rAtCol = cR[nextCol];
               targets = targets.filter((o) => o < rAtCol);
+              // An even gap never closes to 1, so it is stuck where the right hand reaches octave 2
+              if (nextCol === 0 && Math.min(...cR) === 2)
+                targets = targets.filter((o) => (rAtCol - o) % 2 === 1);
             }
 
             targets.forEach((oct) => {
@@ -3713,16 +3735,21 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
             if (phase === "right") {
               state.customDrawing = "left";
             } else {
-              state.customDrawing = null;
-              state.result = {
-                right: [...state.customRight],
-                left: [...state.customLeft],
-                steps: state.numSteps,
-              };
-              updateURL();
+              finishCustomDrawing();
             }
           }
           redrawCustom();
+        }
+
+        function finishCustomDrawing() {
+          state.customDrawing = null;
+          state.playStep = 0;
+          state.result = {
+            right: [...state.customRight],
+            left: [...state.customLeft],
+            steps: state.numSteps,
+          };
+          updateURL();
         }
 
         function redrawCustom() {
@@ -3771,8 +3798,9 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
             playback.style.display = "none";
             seqBox.style.display = "none";
           } else {
-            hint.classList.add("hidden");
-            undoBtn.classList.add("hidden");
+            hint.classList.remove("hidden");
+            hintText.textContent = "";
+            undoBtn.classList.remove("hidden");
             if (state.result) {
               playback.style.display = "flex";
               seqBox.style.display = "block";
@@ -3786,6 +3814,11 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
         }
 
         function undoCustomStep() {
+          if (!state.customDrawing) {
+            stopAnimation();
+            state.customDrawing = "left";
+            state.result = null;
+          }
           if (state.customDrawing === "left" && state.customLeft.length === 0) {
             state.customDrawing = "right";
             state.customRight.pop();
@@ -3919,7 +3952,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
           const rcolor = r.read(3);
           const lcolor = r.read(3);
           const ret = r.read(1);
-          if (presetIdx === null || steps === null) return null;
+          if (lcolor === null) return null; // the link was cut
           if (presetIdx < 0 || presetIdx >= PRESETS.length) return null;
           const numSteps = steps + 4;
           if (numSteps < 4 || numSteps > 10) return null;
@@ -3944,12 +3977,12 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
             const left = [];
             for (let i = 0; i <= numSteps; i++) {
               const v = r.read(3);
-              if (v === null) return null;
+              if (v === null || v >= MAX_OCT) return null;
               right.push(v + 1);
             }
             for (let i = 0; i <= numSteps; i++) {
               const v = r.read(3);
-              if (v === null) return null;
+              if (v === null || v >= MAX_OCT) return null;
               left.push(v + 1);
             }
             result.path = { right, left };
@@ -3959,8 +3992,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
         }
 
         function updateURL() {
-          const hex = encodeStateToHex();
-          const q = "?p=" + hex + (state.dark ? "&d=1" : "");
+          const q = "?p=" + encodeStateToHex();
           history.replaceState(null, "", window.location.pathname + q);
         }
 
@@ -3970,7 +4002,8 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
         function buildColorRow(containerId, hand) {
           const row = document.getElementById(containerId);
           COLOR_PALETTE.forEach(({ c, cl }) => {
-            const dot = document.createElement("div");
+            const dot = document.createElement("button");
+            dot.type = "button";
             dot.className =
               "color-dot" +
               (c === (hand === "right" ? RC : LC) ? " active" : "");
@@ -4026,16 +4059,6 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
         function syncLegendColors() {
           document.getElementById("legendLineR").style.background = RC;
           document.getElementById("legendLineL").style.background = LC;
-          document
-            .querySelectorAll("#colorRowR .color-dot")
-            .forEach((d) =>
-              d.classList.toggle("active", d.style.backgroundColor === RC),
-            );
-          document
-            .querySelectorAll("#colorRowL .color-dot")
-            .forEach((d) =>
-              d.classList.toggle("active", d.style.backgroundColor === LC),
-            );
         }
 
         /* ═══════════════════════════════════════════════════════════
@@ -4063,11 +4086,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
           const oldPalette = COLOR_PALETTE;
           state.dark = isDark;
           document.body.classList.toggle("dark", isDark);
-          document.getElementById("darkBtn").textContent = isDark ? "☀" : "☽";
-          document.getElementById("darkBtn").title = T(
-            isDark ? "lightMode" : "darkMode",
-          );
-          writeDarkPref(isDark ? "1" : "0");
+          updateDarkButton();
 
           COLOR_PALETTE = isDark ? DARK_PALETTE : LIGHT_PALETTE;
 
@@ -4098,7 +4117,15 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
         }
 
         function toggleDark() {
+          writeDarkPref(state.dark ? "0" : "1");
           setDarkMode(!state.dark);
+        }
+
+        function updateDarkButton() {
+          const btn = document.getElementById("darkBtn");
+          btn.textContent = state.dark ? "☀" : "☽";
+          btn.title = T(state.dark ? "lightMode" : "darkMode");
+          btn.setAttribute("aria-label", btn.title);
         }
 
         /* ═══════════════════════════════════════════════════════════
@@ -4111,6 +4138,36 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
 
           document.getElementById("langBtn").textContent =
             state.lang === "en" ? "PL" : "EN";
+
+          const params = new URLSearchParams(window.location.search);
+          const hexParam = params.get("p");
+          const restored = hexParam ? decodeHexToState(hexParam) : null;
+
+          // Dark mode: the viewer's saved choice, otherwise the system theme
+          const saved = readDarkPref();
+          state.dark =
+            saved !== null
+              ? saved === "1"
+              : window.matchMedia("(prefers-color-scheme: dark)").matches;
+          COLOR_PALETTE = state.dark ? DARK_PALETTE : LIGHT_PALETTE;
+          if (!restored) {
+            RC = COLOR_PALETTE[0].c;
+            RCL = COLOR_PALETTE[0].cl;
+            LC = COLOR_PALETTE[1].c;
+            LCL = COLOR_PALETTE[1].cl;
+          } else {
+            // Remap decoded colors (which used whatever palette was active) to correct palette
+            const ri = LIGHT_PALETTE.findIndex((p) => p.c === RC);
+            const li = LIGHT_PALETTE.findIndex((p) => p.c === LC);
+            const rIdx = ri >= 0 && ri < COLOR_PALETTE.length ? ri : 0;
+            const lIdx =
+              li >= 0 && li < COLOR_PALETTE.length ? li : rIdx === 0 ? 1 : 0;
+            RC = COLOR_PALETTE[rIdx].c;
+            RCL = COLOR_PALETTE[rIdx].cl;
+            LC = COLOR_PALETTE[lIdx].c;
+            LCL = COLOR_PALETTE[lIdx].cl;
+          }
+          document.body.classList.toggle("dark", state.dark);
 
           const pl = document.getElementById("presetList");
           while (pl.firstChild) pl.removeChild(pl.firstChild);
@@ -4170,7 +4227,15 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
                 .classList.toggle("visible", p.id === "random");
               if (p.id === "custom") {
                 updateGenButtonForCustom(true);
-                clearCustomDrawing();
+                stopAnimation();
+                const full = state.numSteps + 1;
+                if (
+                  state.customRight.length === full &&
+                  state.customLeft.length === full
+                ) {
+                  finishCustomDrawing();
+                  redrawCustom();
+                } else clearCustomDrawing();
               } else {
                 if (wasCustom) {
                   updateGenButtonForCustom(false);
@@ -4229,6 +4294,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
           // Color pickers
           buildColorRow("colorRowR", "right");
           buildColorRow("colorRowL", "left");
+          syncLegendColors();
           document
             .getElementById("legendItemR")
             .addEventListener("click", () => {
@@ -4273,69 +4339,17 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
 
           document.addEventListener("keydown", (e) => {
             if (e.key === "Escape" && state.zen) toggleZen();
-            if (
-              e.key === "z" &&
-              !e.ctrlKey &&
-              !e.metaKey &&
-              e.target === document.body
-            )
-              toggleZen();
-            if (
-              e.key === "d" &&
-              !e.ctrlKey &&
-              !e.metaKey &&
-              e.target === document.body
-            )
-              toggleDark();
+            if (e.key === "z" && !e.ctrlKey && !e.metaKey) toggleZen();
+            if (e.key === "d" && !e.ctrlKey && !e.metaKey) toggleDark();
             if (
               e.key === "z" &&
               (e.ctrlKey || e.metaKey) &&
-              state.preset === "custom" &&
-              state.customDrawing
+              state.preset === "custom"
             ) {
               e.preventDefault();
               undoCustomStep();
             }
           });
-
-          // Dark mode: detect from URL, localStorage, or system preference
-          const params = new URLSearchParams(window.location.search);
-          const hexParam = params.get("p");
-          const restored = hexParam ? decodeHexToState(hexParam) : null;
-
-          // Detect dark mode: URL param > localStorage > system preference
-          if (params.has("d")) {
-            state.dark = params.get("d") === "1";
-          } else {
-            const saved = readDarkPref();
-            state.dark =
-              saved !== null
-                ? saved === "1"
-                : window.matchMedia("(prefers-color-scheme: dark)").matches;
-          }
-          COLOR_PALETTE = state.dark ? DARK_PALETTE : LIGHT_PALETTE;
-          if (!restored) {
-            RC = COLOR_PALETTE[0].c;
-            RCL = COLOR_PALETTE[0].cl;
-            LC = COLOR_PALETTE[1].c;
-            LCL = COLOR_PALETTE[1].cl;
-          } else {
-            // Remap decoded colors (which used whatever palette was active) to correct palette
-            const ri = LIGHT_PALETTE.findIndex((p) => p.c === RC);
-            const li = LIGHT_PALETTE.findIndex((p) => p.c === LC);
-            const rIdx = ri >= 0 && ri < COLOR_PALETTE.length ? ri : 0;
-            const lIdx =
-              li >= 0 && li < COLOR_PALETTE.length ? li : rIdx === 0 ? 1 : 0;
-            RC = COLOR_PALETTE[rIdx].c;
-            RCL = COLOR_PALETTE[rIdx].cl;
-            LC = COLOR_PALETTE[lIdx].c;
-            LCL = COLOR_PALETTE[lIdx].cl;
-          }
-          // Apply dark class and button state
-          document.body.classList.toggle("dark", state.dark);
-          document.getElementById("darkBtn").textContent = state.dark
-            ? "☀"
-            : "☽";
 
           // Listen for system dark mode changes
           window
@@ -4373,8 +4387,8 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
               .classList.toggle("visible", restored.preset === "random");
             if (restored.preset === "custom") updateGenButtonForCustom(true);
             updateReturnChk();
-            syncLegendColors();
             redraw();
+            if (restored.preset === "custom") redrawCustom();
           } else if (restored) {
             // deterministic preset
             state.preset = restored.preset;
@@ -4393,7 +4407,6 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
               .getElementById("randomOpt")
               .classList.toggle("visible", restored.preset === "random");
             updateReturnChk();
-            syncLegendColors();
             generate();
           } else {
             generate();
@@ -4411,11 +4424,11 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
           } else {
             if (state.isPlaying && !state.timer) {
               state.timer = setInterval(() => {
-                state.playStep++;
-                if (state.playStep > state.result.steps) {
+                if (state.playStep >= state.result.steps) {
                   stopAnimation();
                   return;
                 }
+                state.playStep++;
                 document.getElementById("stepCounter").textContent = T(
                   "stepFmt",
                 )

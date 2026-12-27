@@ -7,6 +7,11 @@
  * unchanged from its ?p= link. Also pins the "natural" preset to its original
  * drawing, and links saved before that preset was added.
  *
+ * A picked colour must survive a reload in both themes, and the theme must keep
+ * following the system. A custom drawing must offer only left-hand starts that
+ * can be finished, survive a visit to another preset, and let its last point be
+ * undone.
+ *
  * Run from learn/: npm run gamgen-rules-check
  */
 import { readFileSync } from "node:fs";
@@ -32,12 +37,16 @@ function eq(actual, expected, msg) {
   }
 }
 
-async function boot(query = "") {
+async function boot(query = "", dark = false) {
+  let onSystemTheme;
   const { window } = new JSDOM(HTML, {
     url: "https://lepecki.com/learn/gamgen/" + query,
     runScripts: "dangerously",
     beforeParse(w) {
-      w.matchMedia = () => ({ matches: false, addEventListener() {} });
+      w.matchMedia = () => ({
+        matches: dark,
+        addEventListener: (_type, fn) => (onSystemTheme = fn),
+      });
     },
   });
   await new Promise((resolve) => window.addEventListener("load", resolve));
@@ -54,7 +63,15 @@ async function boot(query = "") {
       window.document.querySelector(".preset-btn.active").dataset.id;
     return { preset, right, left, link: window.location.search };
   };
-  return { click, read };
+  const strokes = () => {
+    const lines = [...window.document.querySelectorAll("#svgContainer line")];
+    return [lines[0], lines.at(-1)].map((l) => l.getAttribute("stroke"));
+  };
+  const systemTheme = (matches) => {
+    onSystemTheme({ matches });
+    return window.document.body.classList.contains("dark");
+  };
+  return { click, read, strokes, systemTheme, document: window.document };
 }
 
 /* ── Generated presets: 2 variants, or 4 with the closed gap ── */
@@ -142,6 +159,62 @@ for (const { preset, link, right, left } of SAVED) {
     (await boot(link)).read(),
     { preset, right, left, link },
     `saved link ${link}`,
+  );
+}
+
+/* ── Colours, theme, drawing ── */
+for (const dark of [false, true]) {
+  const page = await boot("", dark);
+  page.click("#colorRowL .color-dot:nth-child(3)");
+  const reopened = await boot(page.read().link, dark);
+  eq(
+    reopened.strokes(),
+    page.strokes(),
+    `green left hand survives a reload, dark ${dark}`,
+  );
+}
+{
+  const page = await boot();
+  eq(
+    [page.systemTheme(true), page.systemTheme(false)],
+    [true, false],
+    "theme follows the system",
+  );
+}
+{
+  const page = await boot();
+  page.click('.preset-btn[data-id="custom"]');
+  const dots = () => [
+    ...page.document.querySelectorAll('#svgContainer circle[r="15"]'),
+  ];
+  const octave = (c) => 7 - (Number(c.getAttribute("cy")) - 36) / 46;
+  const draw = (octaves) => {
+    for (const o of octaves)
+      dots()
+        .find((c) => octave(c) === o)
+        .dispatchEvent(new page.document.defaultView.Event("click"));
+  };
+  draw([7, 6, 5, 4, 3, 2, 3, 4, 5]);
+  eq(
+    dots().map(octave),
+    [2, 4, 6],
+    "drawing offers only left-hand starts that can be finished",
+  );
+
+  draw([6, 5, 4, 3, 2, 1, 2, 3, 4]);
+  const finished = page.read();
+  page.click('.preset-btn[data-id="fan"]');
+  page.click('.preset-btn[data-id="custom"]');
+  eq(
+    page.read(),
+    finished,
+    "finished drawing survives a visit to another preset",
+  );
+  page.click("#undoBtn");
+  eq(
+    dots().map(octave),
+    [4, 2],
+    "last point of a finished drawing can be undone",
   );
 }
 

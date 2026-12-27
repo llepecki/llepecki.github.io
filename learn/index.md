@@ -73,7 +73,7 @@ Two players, one device: one player sees the hidden target and sends a single ti
 
 ### [Piano Scale Pattern Generator](gamgen/) `Music`
 
-Visual generator for piano scale patterns. Pick a root note and scale type to see the notes laid out on a keyboard diagram.
+Visual generator of piano scale patterns for two hands. Pick a pattern and its length, or draw your own, and follow each hand octave by octave.
 
 ### [Gravitational Lens Simulator](gravlens/) `Astrophysics`
 
