@@ -2453,10 +2453,18 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
           document.body.classList.toggle("dark", state.dark);
 
           const pl = document.getElementById("presetList");
+          // Order on the panel; PRESETS has its own order because of the links
           [
-            ...PRESETS.filter((p) => p.fn),
-            ...PRESETS.filter((p) => !p.fn),
-          ].forEach((p) => {
+            "classic",
+            "natural",
+            "contrary",
+            "fan",
+            "zigzag",
+            "parallel",
+            "random",
+            "custom",
+          ].forEach((id) => {
+            const p = PRESETS.find((x) => x.id === id);
             const btn = document.createElement("button");
             btn.type = "button";
             btn.className =
