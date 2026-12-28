@@ -2,10 +2,10 @@
 /*
  * jsdom check for gamgen/index.html (Piano Scale Pattern Generator).
  *
- * Every generated preset, variant and length must move each hand one octave
- * per step, stay on the 7-octave grid, never cross the hands, and reopen
- * unchanged from its ?p= link. Also pins the "natural" preset to its original
- * drawing, and links saved before that preset was added.
+ * Every generated preset and its mirror, at every length, must move each hand
+ * one octave per step, stay on the 7-octave grid, never cross the hands, and
+ * reopen unchanged from its ?p= link. At 8 steps they must match their drawings.
+ * Random and custom patterns must reopen from their links too.
  *
  * A picked colour must survive a reload in both themes, and the theme must keep
  * following the system until the button is used. A custom drawing must offer
@@ -74,20 +74,20 @@ async function boot(query = "", dark = false) {
   return { click, read, strokes, systemTheme, document: window.document };
 }
 
-/* ── Generated presets: 2 variants, or 4 with the closed gap ── */
-const VARIANTS = {
-  classic: 2,
-  parallel: 2,
-  contrary: 4,
-  fan: 2,
-  zigzag: 4,
-  natural: 2,
+/* ── Generated presets at 8 steps: right and left hand, then the mirror ── */
+const DRAWN = {
+  classic: ["345676543", "234323432", "765676567", "654323456"],
+  natural: ["765676543", "654323432", "345676567", "234323456"],
+  crown: ["456565654", "323434323", "565454565", "432323234"],
+  stairs: ["345456567", "232343456", "767656543", "654543432"],
+  anchor: ["345676543", "232323232", "767676767", "654323456"],
+  canon: ["456545654", "323432343", "565456545", "432343234"],
 };
-for (const [preset, variants] of Object.entries(VARIANTS)) {
+for (const [preset, drawn] of Object.entries(DRAWN)) {
   const app = await boot();
   // The app starts on "classic"; clicking the active preset would switch its variant.
   if (preset !== "classic") app.click(`.preset-btn[data-id="${preset}"]`);
-  for (let variant = 0; variant < variants; variant++) {
+  for (let variant = 0; variant < 2; variant++) {
     for (let i = 0; i < 6; i++) app.click("#lenMinus");
     for (let steps = 4; steps <= 10; steps++) {
       const got = app.read();
@@ -108,12 +108,17 @@ for (const [preset, variants] of Object.entries(VARIANTS)) {
         true,
         `${name}: one octave per step, on the grid`,
       );
-      const minGap = variants === 4 && variant % 2 === 1 ? 0 : 1;
       eq(
-        right.every((o, i) => o - left[i] >= minGap),
+        right.every((o, i) => o > left[i]),
         true,
         `${name}: hands do not cross`,
       );
+      if (steps === 8)
+        eq(
+          [right.join(""), left.join("")],
+          drawn.slice(variant * 2, variant * 2 + 2),
+          `${name}: as drawn`,
+        );
       eq((await boot(link)).read(), got, `${name}: reopens from ${link}`);
       app.click("#lenPlus");
     }
@@ -121,48 +126,13 @@ for (const [preset, variants] of Object.entries(VARIANTS)) {
   }
 }
 
-/* ── The natural sign as drawn, and its mirror ── */
-const DRAWN = {
-  right: [7, 6, 5, 6, 7, 6, 5, 4, 3],
-  left: [6, 5, 4, 3, 2, 3, 4, 3, 2],
-};
-const app = await boot();
-app.click('.preset-btn[data-id="natural"]');
-let { right, left } = app.read();
-eq({ right, left }, DRAWN, "natural: 8 steps match the drawing");
-app.click("#genBtn");
-({ right, left } = app.read());
-eq(
-  { right, left },
-  { right: [...DRAWN.right].reverse(), left: [...DRAWN.left].reverse() },
-  "natural: Generate shows the mirror",
-);
-
-/* ── Links saved before "natural" existed ── */
-const SAVED = [
-  {
-    preset: "zigzag",
-    link: "?p=8404",
-    right: [5, 6, 5, 6, 5, 6, 5, 6, 5],
-    left: [4, 3, 4, 3, 4, 3, 4, 3, 4],
-  },
-  { preset: "custom", link: "?p=c405acbac6ac68a688", ...DRAWN },
-  {
-    preset: "random",
-    link: "?p=a405758e59638d3450",
-    right: [6, 7, 6, 5, 4, 5, 6, 5, 6],
-    left: [5, 4, 5, 4, 3, 4, 3, 2, 3],
-  },
-];
-for (const { preset, link, right, left } of SAVED) {
-  eq(
-    (await boot(link)).read(),
-    { preset, right, left, link },
-    `saved link ${link}`,
-  );
+/* ── Random patterns, colours, theme, drawing ── */
+{
+  const page = await boot();
+  page.click('.preset-btn[data-id="random"]');
+  const got = page.read();
+  eq((await boot(got.link)).read(), got, `random: reopens from ${got.link}`);
 }
-
-/* ── Colours, theme, drawing ── */
 for (const dark of [false, true]) {
   const page = await boot("", dark);
   page.click("#colorRowL .color-dot:nth-child(3)");
@@ -205,7 +175,12 @@ for (const dark of [false, true]) {
 
   draw([6, 5, 4, 3, 2, 1, 2, 3, 4]);
   const finished = page.read();
-  page.click('.preset-btn[data-id="fan"]');
+  eq(
+    (await boot(finished.link)).read(),
+    finished,
+    "finished drawing reopens from its link",
+  );
+  page.click('.preset-btn[data-id="canon"]');
   page.click('.preset-btn[data-id="custom"]');
   eq(
     page.read(),

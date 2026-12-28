@@ -1013,11 +1013,11 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
             rightHand: "Right hand",
             stepFmt: "Step {0} / {1}",
             classic: "Classic",
-            parallel: "Parallel",
-            contrary: "Contrary",
-            wave: "Wave",
-            zigzag: "Zigzag",
             natural: "Natural sign",
+            crown: "Crown",
+            stairs: "Stairs",
+            anchor: "Anchor",
+            canon: "Canon",
             random: "Random",
             custom: "Custom",
             hintStartR: ["Click the starting point for the ", "right hand"],
@@ -1062,11 +1062,11 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
             rightHand: "Prawa ręka",
             stepFmt: "Krok {0} / {1}",
             classic: "Klasyczna",
-            parallel: "Równoległy",
-            contrary: "Przeciwny",
-            wave: "Fala",
-            zigzag: "Zygzak",
             natural: "Kasownik",
+            crown: "Korona",
+            stairs: "Schody",
+            anchor: "Kotwica",
+            canon: "Kanon",
             random: "Losowy",
             custom: "Własny",
             hintStartR: ["Kliknij punkt startowy ", "prawej r\u0119ki"],
@@ -1158,12 +1158,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
 
           // Update preset button names
           document.querySelectorAll(".preset-btn").forEach((btn) => {
-            const pid = btn.dataset.id;
-            const preset = PRESETS.find((p) => p.id === pid);
-            if (preset) {
-              const nameDiv = btn.querySelector(".p-name");
-              if (nameDiv) nameDiv.textContent = T(preset.nameKey);
-            }
+            btn.querySelector(".p-name").textContent = T(btn.dataset.id);
           });
 
           // Update color dot titles
@@ -1227,20 +1222,11 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
 
         /* Invert: flip vertically + swap hands.
    gap_new = (8-L_i) - (8-R_i) = R_i - L_i = gap_old.
-   Works for asymmetric patterns (classic, parallel, wave, natural). */
+   Turns a pattern that is its own mirror into itself, so no preset may be one. */
         function invertPattern(res) {
           return {
             right: res.left.map((p) => MAX_OCT + 1 - p),
             left: res.right.map((p) => MAX_OCT + 1 - p),
-            steps: res.steps,
-          };
-        }
-
-        /* Close gap: shift L up by 1 so both hands start at same octave. */
-        function closeGap(res) {
-          return {
-            right: res.right,
-            left: res.left.map((p) => p + 1),
             steps: res.steps,
           };
         }
@@ -1270,7 +1256,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
    PRESET GENERATORS
 
    Rules:
-   - R > L at every step (gap ≥ 1) for base variants
+   - R > L at every step (gap ≥ 1)
    - Every move is exactly ±1 per hand
    - All positions within 1..MAX_OCT
    - Works for any length 4..10
@@ -1295,95 +1281,6 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
           const lMoves = CLASSIC_L_MOVES[steps];
           const rStart = Math.max(2, MAX_OCT - up);
           const lStart = rStart - 1;
-          return {
-            right: movesToPath(rStart, rMoves),
-            left: movesToPath(lStart, lMoves),
-            steps: steps,
-          };
-        }
-
-        /* ── Parallel Mountain ──
-   Both hands do same mountain. Gap constant = 1. */
-        function presetParallelMountain(steps) {
-          const up = Math.ceil(steps / 2);
-          const down = steps - up;
-          const moves = [...Array(up).fill(1), ...Array(down).fill(-1)];
-          const rStart = Math.max(2, MAX_OCT - up);
-          const lStart = rStart - 1;
-          return {
-            right: movesToPath(rStart, moves),
-            left: movesToPath(lStart, moves),
-            steps: steps,
-          };
-        }
-
-        /* ── Contrary Motion ──
-   R and L always move in opposite directions, grouped by 2.
-   Normal: R starts UP from 5, L starts DOWN from 4 (diverge first)
-   Inverted: R starts DOWN from 7, L starts UP from 2 (converge first) */
-        function presetContraryMotion(steps, inverted) {
-          const rStart = inverted ? 7 : 5;
-          const lStart = inverted ? 2 : 4;
-          const rMoves = [],
-            lMoves = [];
-          let rDir = inverted ? -1 : 1;
-          let lDir = inverted ? 1 : -1;
-          for (let i = 0; i < steps; i++) {
-            rMoves.push(rDir);
-            lMoves.push(lDir);
-            if ((i + 1) % 2 === 0) {
-              rDir = -rDir;
-              lDir = -lDir;
-            }
-          }
-          return {
-            right: movesToPath(rStart, rMoves),
-            left: movesToPath(lStart, lMoves),
-            steps: steps,
-          };
-        }
-
-        /* ── Wave (double mountain) ──
-   Both hands do two sub-mountains. Gap constant = 1. */
-        function presetWave(steps) {
-          const firstHalf = Math.ceil(steps / 2);
-          const secondHalf = steps - firstHalf;
-          function subMountain(n) {
-            const u = Math.ceil(n / 2),
-              d = n - u;
-            return [...Array(u).fill(1), ...Array(d).fill(-1)];
-          }
-          const moves = [...subMountain(firstHalf), ...subMountain(secondHalf)];
-          let maxH = 0,
-            h = 0;
-          for (const m of moves) {
-            h += m;
-            if (h > maxH) maxH = h;
-          }
-          const rStart = Math.max(2, MAX_OCT - maxH);
-          const lStart = rStart - 1;
-          return {
-            right: movesToPath(rStart, moves),
-            left: movesToPath(lStart, moves),
-            steps: steps,
-          };
-        }
-
-        /* ── Zigzag ──
-   R and L move in opposite directions every step.
-   Normal: R starts UP from 5, L starts DOWN from 4 (X opening)
-   Inverted: R starts DOWN from 6, L starts UP from 3 (X closing) */
-        function presetZigzag(steps, inverted) {
-          const rStart = inverted ? 6 : 5;
-          const lStart = inverted ? 3 : 4;
-          const rFirst = inverted ? -1 : 1;
-          const lFirst = inverted ? 1 : -1;
-          const rMoves = [],
-            lMoves = [];
-          for (let i = 0; i < steps; i++) {
-            rMoves.push(i % 2 === 0 ? rFirst : -rFirst);
-            lMoves.push(i % 2 === 0 ? lFirst : -lFirst);
-          }
           return {
             right: movesToPath(rStart, rMoves),
             left: movesToPath(lStart, lMoves),
@@ -1420,6 +1317,52 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
           };
         }
 
+        /* One letter per step: u = both hands up, d = both down,
+   o = hands move apart, i = hands move closer. R starts one octave above L. */
+        function patternFromSteps(letters) {
+          const path = (start, up) =>
+            movesToPath(
+              start,
+              [...letters].map((s) => (up.includes(s) ? 1 : -1)),
+            );
+          return centerPattern({
+            right: path(2, "uo"),
+            left: path(1, "ui"),
+            steps: letters.length,
+          });
+        }
+
+        /* ── Crown ──
+   Hands part, climb, keep closing and opening, then return the way they came.
+   An odd length is the next even one without its last step. */
+        function presetCrown(steps) {
+          const points = "io".repeat(Math.ceil(steps / 2) - 2);
+          return patternFromSteps(("ou" + points + "di").slice(0, steps));
+        }
+
+        /* ── Stairs ──
+   Up together, apart, closer, over and over. Steps left at the end go up,
+   so the hands finish one octave apart. */
+        function presetStairs(steps) {
+          const stairs = "uoi".repeat(Math.floor(steps / 3));
+          return patternFromSteps(stairs.padEnd(steps, "u"));
+        }
+
+        /* ── Anchor ──
+   R: single big mountain. L: one octave up and down all the time. */
+        function presetAnchor(steps) {
+          let letters = "";
+          for (let i = 0; i < steps; i++)
+            letters += (i < steps / 2 ? "uo" : "id")[i % 2];
+          return patternFromSteps(letters);
+        }
+
+        /* ── Canon ──
+   Both hands repeat two up, two down; L is one step behind R. */
+        function presetCanon(steps) {
+          return patternFromSteps("ouid".repeat(steps).slice(0, steps));
+        }
+
         /* ── Random ── */
         function generateRandom(steps, returnToStart, prevResult) {
           const startPairs = shuffle([
@@ -1452,7 +1395,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
               }
             }
           }
-          return presetZigzag(steps);
+          return presetClassicMountain(steps);
         }
 
         function arrEq(a, b) {
@@ -1516,43 +1459,19 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
 
         /* ═══════════════════════════════════════════════════════════
    PRESETS CONFIG
-   
-   maxVariants:
-   - 2 = M / W  (classic, parallel, wave, natural)
-   - 4 = M-gap1 / M-gap0 / W-gap1 / W-gap0  (contrary, zigzag)
 
-   The index is the preset number in ?p= links: append only, never reorder.
-   shortcut: 3 bits hold 8 presets, a ninth needs a new link format.
+   In panel order; the index is the preset number in ?p= links.
+   A preset without fn keeps its whole path in the link.
    ═══════════════════════════════════════════════════════════ */
         const PRESETS = [
-          {
-            id: "classic",
-            nameKey: "classic",
-            fn: presetClassicMountain,
-            maxVariants: 2,
-          },
-          {
-            id: "parallel",
-            nameKey: "parallel",
-            fn: presetParallelMountain,
-            maxVariants: 2,
-          },
-          {
-            id: "contrary",
-            nameKey: "contrary",
-            fn: presetContraryMotion,
-            maxVariants: 4,
-          },
-          { id: "fan", nameKey: "wave", fn: presetWave, maxVariants: 2 },
-          { id: "zigzag", nameKey: "zigzag", fn: presetZigzag, maxVariants: 4 },
-          { id: "random", nameKey: "random", fn: null, maxVariants: 1 },
-          { id: "custom", nameKey: "custom", fn: null, maxVariants: 1 },
-          {
-            id: "natural",
-            nameKey: "natural",
-            fn: presetNatural,
-            maxVariants: 2,
-          },
+          { id: "classic", fn: presetClassicMountain },
+          { id: "natural", fn: presetNatural },
+          { id: "crown", fn: presetCrown },
+          { id: "stairs", fn: presetStairs },
+          { id: "anchor", fn: presetAnchor },
+          { id: "canon", fn: presetCanon },
+          { id: "random" },
+          { id: "custom" },
         ];
 
         /* ═══════════════════════════════════════════════════════════
@@ -1726,18 +1645,11 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
           for (let i = 1; i <= MAX_OCT; i++) {
             const isR = i === rO,
               isL = i === lO;
-            const isBoth = isR && isL;
             const k = document.createElement("div");
             const active = isR || isL;
             k.className =
               "kb-key " + (active ? "kb-key--active" : "kb-key--inactive");
-            if (isBoth) {
-              const bothC = state.dark ? "#CE93D8" : "#7B1FA2";
-              k.style.background =
-                "linear-gradient(135deg," + RCL + " 50%," + LCL + " 50%)";
-              k.style.borderColor = bothC;
-              k.style.color = bothC;
-            } else if (active) {
+            if (active) {
               k.style.background = isR ? RCL : LCL;
               k.style.borderColor = isR ? RC : LC;
               k.style.color = isR ? RC : LC;
@@ -1783,13 +1695,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
         /* ═══════════════════════════════════════════════════════════
    GENERATE — always succeeds
 
-   Variant system:
-   - 2-variant presets (classic, parallel, wave, natural):
-     0 = normal (M), 1 = inverted (W)
-   - 4-variant presets (contrary, zigzag):
-     0 = gap1 normal, 1 = gap0 normal,
-     2 = gap1 inverted, 3 = gap0 inverted
-   - random: always just regenerates
+   Variant: 0 = normal, 1 = mirrored; random always just regenerates
    ═══════════════════════════════════════════════════════════ */
         function generate() {
           stopAnimation();
@@ -1803,19 +1709,8 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
               state.result,
             );
           } else {
-            const preset = PRESETS.find((p) => p.id === state.preset);
-
-            if (preset.maxVariants === 2) {
-              // 0=normal, 1=inverted (flip+swap)
-              res = preset.fn(state.numSteps);
-              if (state.variant === 1) res = invertPattern(res);
-            } else {
-              // 0=gap1 normal, 1=gap0 normal, 2=gap1 inverted, 3=gap0 inverted
-              const isInverted = state.variant === 2 || state.variant === 3;
-              const isGap0 = state.variant === 1 || state.variant === 3;
-              res = preset.fn(state.numSteps, isInverted);
-              if (isGap0) res = closeGap(res);
-            }
+            res = PRESETS.find((p) => p.id === state.preset).fn(state.numSteps);
+            if (state.variant === 1) res = invertPattern(res);
           }
 
           // Center vertically
@@ -2214,8 +2109,8 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
           const ri = COLOR_PALETTE.findIndex((p) => p.c === RC);
           const li = COLOR_PALETTE.findIndex((p) => p.c === LC);
           const fields = [
-            { value: presetIdx, count: 3 },
-            { value: state.variant, count: 2 },
+            { value: presetIdx, count: 4 },
+            { value: state.variant, count: 1 },
             { value: state.numSteps - 4, count: 3 },
             { value: Math.max(0, ri), count: 3 },
             { value: Math.max(0, li), count: 3 },
@@ -2233,8 +2128,8 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
         function decodeHexToState(hex) {
           const r = decodeBits(hex);
           if (!r) return null;
-          const presetIdx = r.read(3);
-          const variant = r.read(2);
+          const presetIdx = r.read(4);
+          const variant = r.read(1);
           const steps = r.read(3);
           const rcolor = r.read(3);
           const lcolor = r.read(3);
@@ -2254,7 +2149,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
 
           const result = {
             preset: PRESETS[presetIdx].id,
-            variant: Math.min(variant, PRESETS[presetIdx].maxVariants - 1),
+            variant,
             steps: numSteps,
             returnToStart: ret === 1,
           };
@@ -2453,18 +2348,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
           document.body.classList.toggle("dark", state.dark);
 
           const pl = document.getElementById("presetList");
-          // Order on the panel; PRESETS has its own order because of the links
-          [
-            "classic",
-            "natural",
-            "contrary",
-            "fan",
-            "zigzag",
-            "parallel",
-            "random",
-            "custom",
-          ].forEach((id) => {
-            const p = PRESETS.find((x) => x.id === id);
+          PRESETS.forEach((p) => {
             const btn = document.createElement("button");
             btn.type = "button";
             btn.className =
@@ -2483,7 +2367,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
 
             const nameDiv = document.createElement("div");
             nameDiv.className = "p-name";
-            nameDiv.textContent = T(p.nameKey);
+            nameDiv.textContent = T(p.id);
 
             btn.appendChild(miniDiv);
             btn.appendChild(nameDiv);
@@ -2596,8 +2480,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
             } else if (state.preset === "random") {
               generate();
             } else {
-              const preset = PRESETS.find((p) => p.id === state.preset);
-              state.variant = (state.variant + 1) % preset.maxVariants;
+              state.variant = 1 - state.variant;
               generate();
             }
           });
