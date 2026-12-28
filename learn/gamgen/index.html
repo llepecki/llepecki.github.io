@@ -796,13 +796,6 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
         font-size: 18px;
         line-height: 1;
       }
-      .legend-line--left {
-        mask: repeating-linear-gradient(
-          to right,
-          #000 0 6px,
-          transparent 6px 9px
-        );
-      }
       .seq-label {
         font-weight: 600;
       }
@@ -1712,7 +1705,6 @@ SOFTWARE.
                   y2: y2 - (dy / len) * 9,
                   stroke: color,
                   "stroke-width": "2.8",
-                  "stroke-dasharray": mid === "arL" ? "10 5" : "none",
                   "marker-end": `url(#${mid})`,
                 }),
               );
@@ -1764,7 +1756,7 @@ SOFTWARE.
               );
             }
           }
-          function draw(path, c, dash) {
+          function draw(path, c) {
             for (let i = 0; i < path.length - 1; i++) {
               svg.appendChild(
                 el("line", {
@@ -1773,15 +1765,14 @@ SOFTWARE.
                   x2: toX(i + 1),
                   y2: toY(path[i + 1]),
                   stroke: c,
-                  "stroke-dasharray": dash,
                   "stroke-width": "1.4",
                   "stroke-linecap": "round",
                 }),
               );
             }
           }
-          draw(R, RC, "none");
-          draw(L, LC, "4 2");
+          draw(R, RC);
+          draw(L, LC);
           return svg;
         }
 
