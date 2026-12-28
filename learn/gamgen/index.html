@@ -1156,7 +1156,7 @@ SOFTWARE.
             stepFmt: "Step {0} / {1}",
             classic: "Classic",
             natural: "Natural sign",
-            crown: "Bat",
+            bat: "Bat",
             stairs: "Stairs",
             anchor: "Anchor",
             canon: "Canon",
@@ -1206,7 +1206,7 @@ SOFTWARE.
             stepFmt: "Krok {0} / {1}",
             classic: "Klasyczna",
             natural: "Kasownik",
-            crown: "Nietoperz",
+            bat: "Nietoperz",
             stairs: "Schody",
             anchor: "Kotwica",
             canon: "Kanon",
@@ -1478,7 +1478,7 @@ SOFTWARE.
         /* ── Bat ──
    Hands part, climb, keep closing and opening, then return the way they came.
    An odd length is the next even one without its last step. */
-        function presetCrown(steps) {
+        function presetBat(steps) {
           const points = "io".repeat(Math.ceil(steps / 2) - 2);
           return patternFromSteps(("ou" + points + "di").slice(0, steps));
         }
@@ -1609,7 +1609,7 @@ SOFTWARE.
         const PRESETS = [
           { id: "classic", fn: presetClassicMountain },
           { id: "natural", fn: presetNatural },
-          { id: "crown", fn: presetCrown },
+          { id: "bat", fn: presetBat },
           { id: "stairs", fn: presetStairs },
           { id: "anchor", fn: presetAnchor },
           { id: "canon", fn: presetCanon },
