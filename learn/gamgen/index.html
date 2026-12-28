@@ -137,11 +137,6 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
       .header h1 a:focus-visible {
         text-decoration: underline;
       }
-      .header p {
-        margin-top: 6px;
-        font-size: 14px;
-        color: var(--text-dim);
-      }
 
       .main {
         display: flex;
@@ -836,9 +831,6 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
             >
             <span id="titleText">Generator Schematów Gam</span>
           </h1>
-          <p id="subtitleText">
-            Automatyczne tworzenie schematów ćwiczeniowych dla obu rąk
-          </p>
         </div>
         <button
           type="button"
@@ -1172,7 +1164,6 @@ SOFTWARE.
             ariaLengthSlider: "Sequence length",
             ariaLenPlus: "Increase length",
             title: "Piano Scale Pattern Generator",
-            subtitle: "Automatic creation of exercise patterns for both hands",
             pattern: "Pattern",
             length: "Length",
             returnToStart: "Return to starting position",
@@ -1213,8 +1204,6 @@ SOFTWARE.
             ariaLengthSlider: "D\u0142ugo\u015B\u0107 sekwencji",
             ariaLenPlus: "Zwi\u0119ksz d\u0142ugo\u015B\u0107",
             title: "Generator Schematów Gam",
-            subtitle:
-              "Automatyczne tworzenie schematów ćwiczeniowych dla obu rąk",
             pattern: "Schemat",
             length: "Długość",
             returnToStart: "Powrót do pozycji startowej",
@@ -1271,7 +1260,6 @@ SOFTWARE.
           document.documentElement.lang = state.lang;
           document.title = "🎹 " + T("title");
           document.getElementById("titleText").textContent = T("title");
-          document.getElementById("subtitleText").textContent = T("subtitle");
           document.getElementById("lblPattern").textContent = T("pattern");
           const lblLen = document.getElementById("lblLength");
           const lenSpan = document.getElementById("lengthLabel");
