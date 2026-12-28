@@ -336,12 +336,44 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
         position: relative;
         transition: min-height 0.3s;
       }
-      .diagram-panel svg {
-        display: block;
+      .diagram-view {
+        position: relative;
         width: 100%;
-        height: auto;
+      }
+      .variant-btn {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        padding: 10px;
+        border: 1px solid #90a4ae;
+        border-radius: 50%;
+        background: rgb(255 255 255 / 78%);
+        color: #37474f;
+        cursor: pointer;
+      }
+      body.dark .variant-btn {
+        background: rgb(30 30 48 / 80%);
+        color: #eceff1;
+      }
+      .variant-btn:hover,
+      .variant-btn:focus-visible {
+        outline: 2px solid currentColor;
+      }
+      .variant-btn svg,
+      .dark-btn svg {
+        display: block;
+      }
+      .dark-btn .sun,
+      body.dark .dark-btn .moon {
+        display: none;
+      }
+      body.dark .dark-btn .sun {
+        display: block;
       }
       #svgContainer svg {
+        display: block;
+        height: auto;
         max-height: max(260px, calc(100vh - 240px));
         width: auto;
         max-width: 100%;
@@ -803,7 +835,91 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
           id="darkBtn"
           aria-label="Tryb ciemny"
         >
-          ☽
+          <!-- Lucide icons (moon, sun, rotate-cw)
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+          <svg
+            aria-hidden="true"
+            class="moon"
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"
+            />
+          </svg>
+          <svg
+            aria-hidden="true"
+            class="sun"
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2" />
+            <path d="M12 20v2" />
+            <path d="m4.93 4.93 1.41 1.41" />
+            <path d="m17.66 17.66 1.41 1.41" />
+            <path d="M2 12h2" />
+            <path d="M20 12h2" />
+            <path d="m6.34 17.66-1.41 1.41" />
+            <path d="m19.07 4.93-1.41 1.41" />
+          </svg>
         </button>
         <button
           type="button"
@@ -914,7 +1030,32 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
                 ↩ Cofnij
               </button>
             </div>
-            <div id="svgContainer"></div>
+            <div class="diagram-view">
+              <div id="svgContainer"></div>
+              <button
+                type="button"
+                class="variant-btn"
+                id="variantBtn"
+                aria-label="Następny wariant"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="rotate-cw"
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+                  <path d="M21 3v5h-5" />
+                </svg>
+              </button>
+            </div>
             <div class="detail-bar" id="detailBar">
               <div class="playback" id="playbackBar">
                 <button type="button" class="play-btn" id="playBtn">
@@ -1005,6 +1146,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
             length: "Length",
             returnToStart: "Return to starting position",
             generate: "Generate",
+            nextVariant: "Next variant",
             zen: "Zen",
             animate: "Animate",
             undo: "Undo",
@@ -1014,7 +1156,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
             stepFmt: "Step {0} / {1}",
             classic: "Classic",
             natural: "Natural sign",
-            crown: "Crown",
+            crown: "Bat",
             stairs: "Stairs",
             anchor: "Anchor",
             canon: "Canon",
@@ -1054,6 +1196,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
             length: "Długość",
             returnToStart: "Powrót do pozycji startowej",
             generate: "Generuj",
+            nextVariant: "Następny wariant",
             zen: "Zen",
             animate: "Animuj",
             undo: "Cofnij",
@@ -1063,7 +1206,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
             stepFmt: "Krok {0} / {1}",
             classic: "Klasyczna",
             natural: "Kasownik",
-            crown: "Korona",
+            crown: "Nietoperz",
             stairs: "Schody",
             anchor: "Kotwica",
             canon: "Kanon",
@@ -1332,7 +1475,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
           });
         }
 
-        /* ── Crown ──
+        /* ── Bat ──
    Hands part, climb, keep closing and opening, then return the way they came.
    An odd length is the next even one without its last step. */
         function presetCrown(steps) {
@@ -1722,6 +1865,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
         }
 
         function redraw() {
+          updateVariantButton();
           const r = state.result;
           if (!r) return;
           const c = document.getElementById("svgContainer");
@@ -2034,7 +2178,17 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
           return svg;
         }
 
+        function updateVariantButton() {
+          const button = document.getElementById("variantBtn");
+          button.hidden = state.preset === "custom";
+          button.title = T(
+            state.preset === "random" ? "generate" : "nextVariant",
+          );
+          button.setAttribute("aria-label", button.title);
+        }
+
         function updateGenButtonForCustom(isCustom) {
+          updateVariantButton();
           const btn = document.getElementById("genBtn");
           while (btn.firstChild) btn.removeChild(btn.firstChild);
           if (isCustom) {
@@ -2305,7 +2459,6 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
 
         function updateDarkButton() {
           const btn = document.getElementById("darkBtn");
-          btn.textContent = state.dark ? "☀" : "☽";
           btn.title = T(state.dark ? "lightMode" : "darkMode");
           btn.setAttribute("aria-label", btn.title);
         }
@@ -2474,7 +2627,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
             });
 
           // Generate button: cycle variants for presets, regenerate for random, clear for custom
-          document.getElementById("genBtn").addEventListener("click", () => {
+          function generateNext() {
             if (state.preset === "custom") {
               clearCustomDrawing();
             } else if (state.preset === "random") {
@@ -2483,7 +2636,13 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
               state.variant = 1 - state.variant;
               generate();
             }
-          });
+          }
+          document
+            .getElementById("genBtn")
+            .addEventListener("click", generateNext);
+          document
+            .getElementById("variantBtn")
+            .addEventListener("click", generateNext);
 
           document
             .getElementById("playBtn")
