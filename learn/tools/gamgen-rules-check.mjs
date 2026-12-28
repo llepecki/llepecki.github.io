@@ -8,9 +8,9 @@
  * drawing, and links saved before that preset was added.
  *
  * A picked colour must survive a reload in both themes, and the theme must keep
- * following the system. A custom drawing must offer only left-hand starts that
- * can be finished, survive a visit to another preset, and let its last point be
- * undone.
+ * following the system until the button is used. A custom drawing must offer
+ * only left-hand starts that can be finished, survive a visit to another preset,
+ * and let its last point be undone.
  *
  * Run from learn/: npm run gamgen-rules-check
  */
@@ -180,6 +180,8 @@ for (const dark of [false, true]) {
     [true, false],
     "theme follows the system",
   );
+  page.click("#darkBtn");
+  eq(page.systemTheme(false), true, "a theme chosen with the button stays");
 }
 {
   const page = await boot();

@@ -2355,7 +2355,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
         // otherwise break dark-mode detection during start-up.
         function readDarkPref() {
           try {
-            return localStorage.getItem("gamgen-dark");
+            return localStorage.getItem("gamgenDarkV1");
           } catch {
             return null;
           }
@@ -2363,7 +2363,7 @@ Use it as the final review gate. It enforces the single-file HTML app policy plu
 
         function writeDarkPref(value) {
           try {
-            localStorage.setItem("gamgen-dark", value);
+            localStorage.setItem("gamgenDarkV1", value);
           } catch {
             /* preference simply is not persisted */
           }
