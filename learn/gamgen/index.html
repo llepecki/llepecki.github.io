@@ -1308,16 +1308,9 @@ SOFTWARE.
           });
 
           // Update color dot titles
-          document
-            .querySelectorAll("#colorRowR .color-dot, #colorRowL .color-dot")
-            .forEach((dot) => {
-              const entry = COLOR_PALETTE.find(
-                (p) =>
-                  p.c === dot.style.backgroundColor ||
-                  dot.style.backgroundColor === hexToRgb(p.c),
-              );
-              if (entry) dot.title = T(entry.nameKey);
-            });
+          document.querySelectorAll(".color-dot").forEach((dot) => {
+            dot.title = T(dot.dataset.nameKey);
+          });
 
           // Re-render sequence with translated labels
           if (state.result) {
@@ -1332,13 +1325,6 @@ SOFTWARE.
           if (state.preset === "custom" && state.customDrawing) {
             redrawCustom();
           }
-        }
-
-        function hexToRgb(hex) {
-          const r = parseInt(hex.slice(1, 3), 16);
-          const g = parseInt(hex.slice(3, 5), 16);
-          const b = parseInt(hex.slice(5, 7), 16);
-          return "rgb(" + r + ", " + g + ", " + b + ")";
         }
 
         function toggleLang() {
@@ -1756,19 +1742,13 @@ SOFTWARE.
 
         function refreshMiniPreviews() {
           document.querySelectorAll(".preset-btn").forEach((btn) => {
-            const pid = btn.dataset.id;
             const miniDiv = btn.querySelector(".mini-svg");
-            if (!miniDiv) return;
-            while (miniDiv.firstChild) miniDiv.removeChild(miniDiv.firstChild);
-            if (pid === "custom") {
-              miniDiv.appendChild(renderMiniEmptyGrid(8));
-              return;
-            }
-            const preview = getMiniPreviewData(pid);
-            if (preview)
-              miniDiv.appendChild(
-                renderMiniDiagram(preview.right, preview.left, preview.steps),
-              );
+            const preview = getMiniPreviewData(btn.dataset.id);
+            miniDiv.replaceChildren(
+              preview
+                ? renderMiniDiagram(preview.right, preview.left, preview.steps)
+                : renderMiniEmptyGrid(8),
+            );
           });
         }
 
@@ -2390,6 +2370,7 @@ SOFTWARE.
             dot.className = "color-dot";
             setPressed(dot, c === (hand === "right" ? RC : LC));
             dot.style.background = c;
+            dot.dataset.nameKey = nameKey;
             dot.title = T(nameKey);
             dot.addEventListener("click", () => {
               if (hand === "right") {
@@ -2541,13 +2522,6 @@ SOFTWARE.
             const miniDiv = document.createElement("div");
             miniDiv.className = "mini-svg";
             miniDiv.setAttribute("aria-hidden", "true");
-            const preview = getMiniPreviewData(p.id);
-            if (preview)
-              miniDiv.appendChild(
-                renderMiniDiagram(preview.right, preview.left, preview.steps),
-              );
-            else if (p.id === "custom")
-              miniDiv.appendChild(renderMiniEmptyGrid(8));
 
             const nameDiv = document.createElement("div");
             nameDiv.className = "p-name";
@@ -2594,6 +2568,7 @@ SOFTWARE.
             });
             pl.appendChild(btn);
           });
+          refreshMiniPreviews();
 
           const slider = document.getElementById("lengthSlider");
           const minus = document.getElementById("lenMinus");
